@@ -4,7 +4,6 @@ const Product = require("../models/product");
 const Favourite = require("../models/favourite");
 const Order = require("../models/order");
 
-
 router.post("/addstock", async (req, res) => {
   try {
     const { name, quantity } = req.body;
@@ -125,7 +124,7 @@ router.post("/order/:id", async (req, res) => {
 
     if (!order) return res.status(404).json({ message: "Order not found" });
       console.log("order status udpated");
-    res.json({ message: "Order status updated", order });
+    res.status(200).json({ message: "Order status updated", order });
   } catch (err) {
     res.status(500).json({ message: "Server error", details: err.message });
   }
@@ -142,7 +141,6 @@ router.get("/orders", async (req, res) => {
 });
 
 
-
 router.get("/fetchstock", async (req, res) => {
   try {
     const products = await Product.find();
@@ -155,17 +153,16 @@ router.get("/fetchstock", async (req, res) => {
 
 router.get("/searchstock/:name", async (req, res) => {
   try {
-    const found = await Product.find(
-      {
-        "$or": [{ name: { $regex: req.params.name } }]
-      }
-    );
-
-    if (!found) return res.status(400).json({ message: "Stock not found" });
-    res.json(found);
-  } catch (err) {
+    const found = await Product.find({
+      name: { $regex: req.params.name, $options: "i" } 
+    });
+    if (!found || found.length === 0) {
+      return res.status(404).json({ message: "Stock not found" });
+    }
+    return res.status(200).json(found);
+  } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "server error" });
+    return res.status(500).json({ message: "Server error" });
   }
 });
 
@@ -188,7 +185,7 @@ router.post("/favstock/:name", async (req, res) => {
 
     await newFavourite.save();
       console.log("item marked as favourite");
-    res.status(200).json({ message: "Item marked as favourite" });
+    res.status(201).json({ message: "Item marked as favourite" });
   } catch (error) {
     console.log(error);
     res.status(500).json({ message: "Error while marking item as favourite" });
@@ -206,16 +203,16 @@ router.post("/unfavstock/:name", async (req, res) => {
     const favItem = await Favourite.findOne({ product: product._id });
 
     if (!favItem) {
-      return res.status(200).json({ message: "Item is not marked as favourite" });
+      return res.status(404).json({ message: "Item is not marked as favourite" });
     }
 
     await Favourite.deleteOne({ product: product._id });
 
-    res.status(200).json({ message: "Item  removed from favourites" });
-      console.log("item removed from favourites");
+    console.log("Item removed from favourites");
+    return res.status(200).json({ message: "Item removed from favourites" });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Error while removing item from favourites" });
+    return res.status(500).json({ message: "Error while removing item from favourites" });
   }
 });
 
