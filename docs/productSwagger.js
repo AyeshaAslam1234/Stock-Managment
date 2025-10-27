@@ -61,24 +61,26 @@
  *         description: Product not found
  */
 
-
 /**
  * @swagger
  * /api/products/searchstock/{name}:
  *   get:
- *     summary: Search for a product in stock
+ *     summary: Search for products in stock
+ *     description: >
+ *       Search for all products whose names contain the given word or even a part of it.
  *     parameters:
  *       - in: path
  *         name: name
  *         required: true
  *         schema:
  *           type: string
- *         description: Name of the product to search in stock
+ *         description: Enter any part of the product name to search 
+ *         example: apple
  *     responses:
  *       200:
- *         description: Item(s) found in stock
+ *         description: Matching product(s) found in stock
  *       404:
- *         description: Item not found in stock
+ *         description: No matching products found in stock
  *       500:
  *         description: Server error
  */
